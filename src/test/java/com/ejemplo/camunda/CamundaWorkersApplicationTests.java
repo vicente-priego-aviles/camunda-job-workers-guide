@@ -1,4 +1,4 @@
-package com.ejemplo.camunda_workers;
+package com.ejemplo.camunda;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

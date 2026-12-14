@@ -56,7 +56,7 @@ En este documento aprenderás a:
    │  ○ Groovy                                               │
    │                                                         │
    │  Spring Boot                                            │
-   │  [3.5.8] ▼  (o la última 4.x.x disponible)              │
+   │  [3.5.8] ▼  (o la última 3.5.x disponible)              │
    │                                                         │
    │  Project Metadata                                       │
    │  Group:         com.ejemplo                             │
@@ -85,7 +85,7 @@ En este documento aprenderás a:
    - Click en **"GENERATE"** (botón azul)
    - Se descargará `camunda-workers.zip`
    
-![[spring-initlzr.png]]
+![Formulario de Spring Initializr con el proyecto camunda-workers](img/spring-initlzr.png)
 
 5. **Extraer y abrir el proyecto:**
 
@@ -186,7 +186,7 @@ Abre `pom.xml` y añade la dependencia de Camunda Spring Boot Starter y otras de
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.8<</version>
+        <version>3.5.8</version>
         <relativePath/> 
     </parent>
     
@@ -295,8 +295,8 @@ Abre `pom.xml` y añade la dependencia de Camunda Spring Boot Starter y otras de
 **🔑 Aspectos importantes:**
 
 - `camunda-spring-boot-starter`: Nuevo starter de Camunda 8.8.4 (reemplaza Spring Zeebe SDK)
-- `maven-compiler-plugin` con `<parameters>true</parameters>`: Permite usar `@Variable` sin especificar el nombre
-- Spring Boot 4.4.0 es compatible con Java 21-25
+- `spring-boot-starter-parent` ya compila con `-parameters`: por eso `@Variable` funciona sin especificar el nombre
+- El starter de Camunda 8.8 usa Spring Boot 3.5.x
 
 ### Paso 2: Recargar Dependencias Maven
 
@@ -312,84 +312,84 @@ Abre `pom.xml` y añade la dependencia de Camunda Spring Boot Starter y otras de
 
 ### Paso 3: Configurar Conexión a Camunda
 
-Añade la siguiente configuración a `application.yml` :
+Añade la siguiente configuración a `application.yaml` :
 
-**📁 src/main/resources/application.yml**
+**📁 src/main/resources/application.yaml**
 
 ```yaml
-# ============================================================================  
-# CONFIGURACIÓN BÁSICA  
+# ============================================================================
+# CONFIGURACIÓN BÁSICA
 # ============================================================================
 spring:
   application:
     name: camunda-workers
 
-# ============================================================================  
-# CAMUNDA 8.8.4 SELF-MANAGED (CONFIGURACIÓN MÍNIMA)  
+# ============================================================================
+# CAMUNDA 8.8.4 SELF-MANAGED (CONFIGURACIÓN MÍNIMA)
 # ============================================================================
 camunda:
   client:
-    mode: self-managed  
-	grpc-address: ${CAMUNDA_GRPC_ADDRESS:http://localhost:26500}  
-	rest-address: ${CAMUNDA_REST_ADDRESS:http://localhost:8080}  
-	auth:  
-	  method: none  
-	worker:  
-	  defaults:  
-	    max-jobs-active: 64  
-	    timeout: PT1M           # 1 minuto  
-	    request-timeout: PT30S  # 30 segundos  
-	    stream-enabled: true
-	    
-# ============================================================================  
-# ACTUATOR  
-# ============================================================================  
-management:  
-  endpoints:  
-    web:  
-      exposure:  
+    mode: self-managed
+    grpc-address: ${CAMUNDA_GRPC_ADDRESS:http://localhost:26500}
+    rest-address: ${CAMUNDA_REST_ADDRESS:http://localhost:8088}
+    auth:
+      method: none
+    worker:
+      defaults:
+        max-jobs-active: 64
+        timeout: PT1M           # 1 minuto
+        request-timeout: PT30S  # 30 segundos
+        stream-enabled: true
+
+# ============================================================================
+# ACTUATOR
+# ============================================================================
+management:
+  endpoints:
+    web:
+      exposure:
         include: health,info,metrics
 
-# ============================================================================  
-# LOGGING  
-# ============================================================================  
-logging:  
-  level:  
-    root: INFO  
-    com.ejemplo.camunda: DEBUG  
+# ============================================================================
+# LOGGING
+# ============================================================================
+logging:
+  level:
+    root: INFO
+    com.ejemplo.camunda: DEBUG
     io.camunda: INFO
-    
-# ============================================================================  
-# SERVIDOR  
-# ============================================================================  
-server:  
-  port: 8090  
-  
----  
-# ============================================================================  
-# PROFILE: DEV  
-# ============================================================================  
-spring:  
-  config:  
-    activate:  
-      on-profile: dev  
-  
-logging:  
-  level:  
-    com.ejemplo.camunda: DEBUG  
-  
----  
-# ============================================================================  
-# PROFILE: PROD  
-# ============================================================================  
-spring:  
-  config:  
-    activate:  
-      on-profile: prod  
-  
-logging:  
-  level:  
-    root: WARN  
+
+# ============================================================================
+# SERVIDOR
+# ============================================================================
+server:
+  port: 8090
+
+---
+# ============================================================================
+# PROFILE: DEV
+# ============================================================================
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+logging:
+  level:
+    com.ejemplo.camunda: DEBUG
+
+---
+# ============================================================================
+# PROFILE: PROD
+# ============================================================================
+spring:
+  config:
+    activate:
+      on-profile: prod
+
+logging:
+  level:
+    root: WARN
     com.ejemplo.camunda: INFO
 ```
 
@@ -515,7 +515,7 @@ Contenido de `.env.example`:
 # CAMUNDA 8.8.4 SELF-MANAGED
 # ----------------------------------------------------------------------------
 CAMUNDA_GRPC_ADDRESS=http://localhost:26500
-CAMUNDA_REST_ADDRESS=http://localhost:8080
+CAMUNDA_REST_ADDRESS=http://localhost:8088
 
 # ----------------------------------------------------------------------------
 # SERVIDOR DE LA APLICACIÓN
@@ -588,8 +588,8 @@ Vamos a crear el worker más simple posible que funcione.
 ```java
 package com.ejemplo.camunda.worker;
 
-import io.camunda.zeebe.spring.client.annotation.JobWorker;
-import io.camunda.zeebe.spring.client.annotation.Variable;
+import io.camunda.client.annotation.JobWorker;
+import io.camunda.client.annotation.Variable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -733,7 +733,7 @@ Añade la anotación `@Deployment` en tu aplicación principal:
 ```java
 package com.ejemplo.camunda;
 
-import io.camunda.zeebe.spring.client.annotation.Deployment;
+import io.camunda.client.annotation.Deployment;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -759,8 +759,8 @@ public class CamundaWorkersApplication {
 ```java
 package com.ejemplo.camunda.controller;
 
-import io.camunda.zeebe.client.ZeebeClient;
-import io.camunda.zeebe.client.api.response.ProcessInstanceEvent;
+import io.camunda.client.CamundaClient;
+import io.camunda.client.api.response.ProcessInstanceEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -777,7 +777,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ProcesoController {
 
-    private final ZeebeClient zeebeClient;
+    private final CamundaClient camundaClient;
 
     /**
      * Inicia una instancia del proceso de saludo.
@@ -799,7 +799,7 @@ public class ProcesoController {
         
         try {
             // Iniciar instancia del proceso
-            ProcessInstanceEvent processInstance = zeebeClient
+            ProcessInstanceEvent processInstance = camundaClient
                     .newCreateInstanceCommand()
                     .bpmnProcessId("proceso-saludo")
                     .latestVersion()
@@ -853,18 +853,18 @@ public class ProcesoController {
    
    En los logs deberías ver algo como:
    ```
-   Deploying resource proceso-saludo.bpmn
-   Deployment created with key: 2251799813685249
+   Deployed: <proceso-saludo:1>
+   Starting job worker: JobWorkerValue{type='saludar', ...}
    ```
 
 4. **Inicia una instancia del proceso con HTTPie:**
 
    ```bash
    # Opción 1: Endpoint de prueba
-   http GET localhost:8080/api/procesos/saludo/test
+   http GET localhost:8090/api/procesos/saludo/test
    
    # Opción 2: Con tu propio nombre
-   http POST localhost:8080/api/procesos/saludo nombre="Juan"
+   http POST localhost:8090/api/procesos/saludo nombre="Juan"
    ```
 
 5. **Observa los logs de tu aplicación:**
@@ -898,8 +898,8 @@ Ahora vamos a añadir dos workers más que procesan diferentes tipos de datos.
 ```java
 package com.ejemplo.camunda.worker;
 
-import io.camunda.zeebe.spring.client.annotation.JobWorker;
-import io.camunda.zeebe.spring.client.annotation.Variable;
+import io.camunda.client.annotation.JobWorker;
+import io.camunda.client.annotation.Variable;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -985,8 +985,8 @@ public record Usuario(
 package com.ejemplo.camunda.worker;
 
 import com.ejemplo.camunda.model.Usuario;
-import io.camunda.zeebe.spring.client.annotation.JobWorker;
-import io.camunda.zeebe.spring.client.annotation.VariablesAsType;
+import io.camunda.client.annotation.JobWorker;
+import io.camunda.client.annotation.VariablesAsType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -1127,7 +1127,7 @@ public class ValidadorUsuarioWorker {
 ```java
 package com.ejemplo.camunda;
 
-import io.camunda.zeebe.spring.client.annotation.Deployment;
+import io.camunda.client.annotation.Deployment;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -1161,7 +1161,7 @@ public ResponseEntity<Map<String, Object>> iniciarProcesoCompleto(
     log.info("📝 Iniciando proceso completo con datos: {}", request);
     
     try {
-        ProcessInstanceEvent processInstance = zeebeClient
+        ProcessInstanceEvent processInstance = camundaClient
                 .newCreateInstanceCommand()
                 .bpmnProcessId("proceso-completo")
                 .latestVersion()
@@ -1210,10 +1210,10 @@ public ResponseEntity<Map<String, Object>> testCompleto() {
 ./mvnw spring-boot:run
 
 # Probar el proceso completo
-http GET localhost:8080/api/procesos/completo/test
+http GET localhost:8090/api/procesos/completo/test
 
 # O con datos personalizados
-http POST localhost:8080/api/procesos/completo \
+http POST localhost:8090/api/procesos/completo \
   nombre="Carlos" \
   email="carlos@test.com" \
   edad:=30 \
@@ -1260,7 +1260,7 @@ public class CamundaWorkersApplication {
 - Soporta wildcards (`*.bpmn`)
 
 **⚠️ Desventajas:**
-- Redespliega en cada reinicio (crea nuevas versiones)
+- Despliega en cada reinicio (solo crea una versión nueva si el BPMN ha cambiado)
 - No adecuado para producción
 - No permite control fino del despliegue
 
@@ -1273,8 +1273,9 @@ Para más control, puedes desplegar programáticamente:
 ```java
 package com.ejemplo.camunda.service;
 
-import io.camunda.zeebe.client.ZeebeClient;
-import io.camunda.zeebe.client.api.response.DeploymentEvent;
+import io.camunda.client.CamundaClient;
+import io.camunda.client.api.command.DeployResourceCommandStep1.DeployResourceCommandStep2;
+import io.camunda.client.api.response.DeploymentEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
@@ -1292,7 +1293,7 @@ import java.io.InputStream;
 @RequiredArgsConstructor
 public class DespliegueService {
 
-    private final ZeebeClient zeebeClient;
+    private final CamundaClient camundaClient;
     private final ResourceLoader resourceLoader;
 
     /**
@@ -1307,7 +1308,7 @@ public class DespliegueService {
         Resource resource = resourceLoader.getResource(rutaBpmn);
 
         try (InputStream inputStream = resource.getInputStream()) {
-            DeploymentEvent deployment = zeebeClient.newDeployResourceCommand()
+            DeploymentEvent deployment = camundaClient.newDeployResourceCommand()
                     .addResourceStream(inputStream, resource.getFilename())
                     .send()
                     .join();
@@ -1330,13 +1331,18 @@ public class DespliegueService {
     public DeploymentEvent desplegarMultiplesProcesos(String... rutas) throws IOException {
         log.info("📤 Desplegando {} procesos", rutas.length);
 
-        var command = zeebeClient.newDeployResourceCommand();
+        DeployResourceCommandStep2 command = null;
 
         for (String ruta : rutas) {
             Resource resource = resourceLoader.getResource(ruta);
             try (InputStream inputStream = resource.getInputStream()) {
-                command.addResourceStream(inputStream, resource.getFilename());
+                var paso = command == null ? camundaClient.newDeployResourceCommand() : command;
+                command = paso.addResourceStream(inputStream, resource.getFilename());
             }
+        }
+
+        if (command == null) {
+            throw new IllegalArgumentException("Indica al menos un proceso");
         }
 
         DeploymentEvent deployment = command.send().join();
@@ -1388,7 +1394,7 @@ public class DespliegueController {
 **Probar con HTTPie:**
 
 ```bash
-http POST "localhost:8080/api/despliegues/proceso?rutaBpmn=classpath:bpmn/proceso-saludo.bpmn"
+http POST "localhost:8090/api/despliegues/proceso?rutaBpmn=classpath:bpmn/proceso-saludo.bpmn"
 ```
 
 ### Opción 3: Despliegue desde Camunda Modeler (Manual)
@@ -1456,7 +1462,7 @@ Añade la dependencia de Camunda Process Test al `pom.xml`:
 ```xml
 <dependency>
     <groupId>io.camunda</groupId>
-    <artifactId>camunda-process-test-spring-junit5</artifactId>
+    <artifactId>camunda-process-test-spring</artifactId>
     <version>${camunda.version}</version>
     <scope>test</scope>
 </dependency>
@@ -1590,8 +1596,8 @@ class CalculadoraWorkerTest {
 ```java
 package com.ejemplo.camunda;
 
-import io.camunda.zeebe.client.ZeebeClient;
-import io.camunda.zeebe.client.api.response.ProcessInstanceEvent;
+import io.camunda.client.CamundaClient;
+import io.camunda.client.api.response.ProcessInstanceEvent;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -1607,13 +1613,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @SpringBootTest
 @TestPropertySource(properties = {
-    "camunda.client.zeebe.grpc-address=http://localhost:26500",
-    "camunda.client.zeebe.rest-address=http://localhost:8088"
+    "camunda.client.grpc-address=http://localhost:26500",
+    "camunda.client.rest-address=http://localhost:8088"
 })
 class ProcesoCompletoIntegrationTest {
 
     @Autowired
-    private ZeebeClient zeebeClient;
+    private CamundaClient camundaClient;
 
     @Test
     void deberiaEjecutarProcesoCompletoCorrectamente() {
@@ -1629,7 +1635,7 @@ class ProcesoCompletoIntegrationTest {
         );
 
         // When
-        ProcessInstanceEvent processInstance = zeebeClient
+        ProcessInstanceEvent processInstance = camundaClient
             .newCreateInstanceCommand()
             .bpmnProcessId("proceso-completo")
             .latestVersion()
@@ -1670,11 +1676,15 @@ Este test requiere que tu cluster de Camunda Docker esté corriendo. Para tests 
 [INFO] Running com.ejemplo.camunda.worker.SaludoWorkerTest
 [INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Running com.ejemplo.camunda.worker.CalculadoraWorkerTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.ejemplo.camunda.ProcesoCompletoIntegrationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.ejemplo.camunda.CamundaWorkersApplicationTests
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] Results:
 [INFO] 
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
 [INFO] 
 [INFO] BUILD SUCCESS
 ```
@@ -1770,12 +1780,12 @@ http localhost:8088/v2/topology
 3. **Aplicación no está corriendo:**
    ```bash
    # Verificar con HTTPie
-   http localhost:8080/actuator/health
+   http localhost:8090/actuator/health
    ```
 
 **Solución:**
 - Verificar logs de la aplicación
-- Buscar: "Registered job worker" en los logs
+- Buscar: "Starting job worker" en los logs
 - Si no aparece, revisar anotaciones
 
 ### Problema 3: Proceso no se despliega
@@ -1800,7 +1810,7 @@ No deployment found for process definition
 
 3. **Ver logs de despliegue:**
    ```
-   Buscar: "Deploying resource" en los logs de inicio
+   Buscar: "Deployed:" en los logs de inicio
    ```
 
 4. **Verificar sintaxis del BPMN:**
@@ -1821,10 +1831,10 @@ Expected to have variable with name 'nombre', but not found
 1. **Verificar que pasas todas las variables:**
    ```bash
    # ❌ Falta la variable "nombre"
-   http POST localhost:8080/api/procesos/saludo
+   http POST localhost:8090/api/procesos/saludo
    
    # ✅ Correcto
-   http POST localhost:8080/api/procesos/saludo nombre="Juan"
+   http POST localhost:8090/api/procesos/saludo nombre="Juan"
    ```
 
 2. **Verificar la deserialización:**
@@ -1863,12 +1873,13 @@ Job worker timeout exceeded
    )
    ```
 
-2. **Aumentar timeout global en application.yml:**
+2. **Aumentar timeout global en application.yaml:**
    ```yaml
    camunda:
      client:
-       zeebe:
-         default-job-timeout: PT10M  // 10 minutos
+       worker:
+         defaults:
+           timeout: PT10M  # 10 minutos
    ```
 
 3. **Optimizar el código del worker:**
@@ -1903,11 +1914,11 @@ Cannot resolve method 'builder'
 1. Instalar extensión "Lombok Annotations Support"
 2. Reload window
 
-### Problema 7: Tests fallan - "Cannot autowire ZeebeClient"
+### Problema 7: Tests fallan - "Cannot autowire CamundaClient"
 
 **Síntoma:**
 ```
-No qualifying bean of type 'ZeebeClient' available
+No qualifying bean of type 'CamundaClient' available
 ```
 
 **Causa:** Falta configuración de test properties.
@@ -1917,8 +1928,8 @@ No qualifying bean of type 'ZeebeClient' available
 ```java
 @SpringBootTest
 @TestPropertySource(properties = {
-    "camunda.client.zeebe.grpc-address=http://localhost:26500",
-    "camunda.client.zeebe.rest-address=http://localhost:8088"
+    "camunda.client.grpc-address=http://localhost:26500",
+    "camunda.client.rest-address=http://localhost:8088"
 })
 class MiTest {
     // Tests aquí
@@ -1930,33 +1941,32 @@ O crear **📁 src/test/resources/application-test.yml:**
 ```yaml
 camunda:
   client:
-    zeebe:
-      grpc-address: http://localhost:26500
-      rest-address: http://localhost:8088
+    grpc-address: http://localhost:26500
+    rest-address: http://localhost:8088
 ```
 
-### Problema 8: Puerto 8080 ya en uso
+### Problema 8: Puerto 8090 ya en uso
 
 **Síntoma:**
 ```
-Web server failed to start. Port 8080 was already in use.
+Web server failed to start. Port 8090 was already in use.
 ```
 
 **Soluciones:**
 
-1. **Cambiar puerto en application.yml:**
+1. **Cambiar puerto en application.yaml:**
    ```yaml
    server:
-     port: 8081  // O cualquier puerto libre
+     port: 8091  # O cualquier puerto libre
    ```
 
 2. **Identificar qué usa el puerto:**
    ```bash
    # macOS
-   lsof -i :8080
+   lsof -i :8090
    
    # Linux
-   netstat -tuln | grep 8080
+   netstat -tuln | grep 8090
    
    # Matar el proceso
    kill -9 <PID>
@@ -2000,17 +2010,17 @@ Failed to parse BPMN file: proceso.bpmn
 # Ver logs en tiempo real
 ./mvnw spring-boot:run | grep -i "error\|warn\|worker"
 
-# Ver todos los endpoints disponibles
-http localhost:8080/actuator/mappings
+# Ver todos los endpoints disponibles (antes, añade "mappings" a management.endpoints.web.exposure.include)
+http localhost:8090/actuator/mappings
 
 # Ver métricas de la aplicación
-http localhost:8080/actuator/metrics
+http localhost:8090/actuator/metrics
 
-# Ver información del ambiente
-http localhost:8080/actuator/env
+# Ver información del ambiente (antes, añade "env" a esa misma propiedad)
+http localhost:8090/actuator/env
 
 # Ver health check
-http localhost:8080/actuator/health
+http localhost:8090/actuator/health
 
 # Verificar procesos desplegados en Camunda
 http localhost:8088/v2/topology
@@ -2020,8 +2030,8 @@ http localhost:8088/v2/topology
 
 | Log | Significado | Acción |
 |-----|-------------|--------|
-| `Registered job worker for type 'saludar'` | ✅ Worker registrado | Ninguna |
-| `Deploying resource proceso.bpmn` | ✅ Proceso desplegado | Ninguna |
+| `Starting job worker: JobWorkerValue{type='saludar'...` | ✅ Worker registrado | Ninguna |
+| `Deployed: <proceso-saludo:1>` | ✅ Proceso desplegado | Ninguna |
 | `Connection refused` | ❌ Camunda no accesible | Verificar Docker |
 | `Variable not found` | ❌ Variable faltante | Verificar proceso/worker |
 | `Job activation timeout` | ⚠️ Worker lento | Aumentar timeout |
@@ -2031,7 +2041,7 @@ http localhost:8088/v2/topology
 
 Para ver más información detallada:
 
-**📁 src/main/resources/application.yml**
+**📁 src/main/resources/application.yaml**
 
 ```yaml
 logging:
@@ -2059,8 +2069,8 @@ Antes de considerar que tu setup está completo, verifica:
 
 ### Aplicación Spring Boot
 - [ ] La aplicación arranca sin errores (`./mvnw spring-boot:run`)
-- [ ] Los workers están registrados (ver logs: "Registered job worker")
-- [ ] Los procesos se despliegan automáticamente (ver logs: "Deploying resource")
+- [ ] Los workers están registrados (ver logs: "Starting job worker")
+- [ ] Los procesos se despliegan automáticamente (ver logs: "Deployed:")
 - [ ] Puedes acceder a los actuator endpoints
 
 ### Workers
@@ -2082,8 +2092,8 @@ Antes de considerar que tu setup está completo, verifica:
 - [ ] Puedes ver las instancias completadas en Operate
 
 ### Conectividad
-- [ ] HTTPie funciona: `http localhost:8080/actuator/health`
-- [ ] Puedes iniciar un proceso: `http GET localhost:8080/api/procesos/saludo/test`
+- [ ] HTTPie funciona: `http localhost:8090/actuator/health`
+- [ ] Puedes iniciar un proceso: `http GET localhost:8090/api/procesos/saludo/test`
 - [ ] Camunda REST API responde: `http localhost:8088/v2/topology`
 
 ---
@@ -2138,9 +2148,9 @@ Antes de considerar que tu setup está completo, verifica:
 
 ---
 
-**¡Excelente trabajo! →** Continúa con [03 - Ejemplo Completo](./03-ejemplo-completo.md)
+**¡Excelente trabajo!** El documento 03 (Ejemplo Completo) todavía no está publicado.
 
-En el siguiente documento implementaremos un sistema completo de gestión de pedidos con:
+En él implementaremos un sistema completo de gestión de pedidos con:
 - 4 Job Workers especializados
 - Manejo de errores robusto
 - Integración con servicios externos

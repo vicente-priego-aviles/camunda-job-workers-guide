@@ -554,7 +554,7 @@ Operate es la interfaz para monitorear y gestionar instancias de procesos en eje
 
 Al entrar por primera vez, verás una pantalla vacía indicando, esto es normal, aún no hemos desplegado ningún proceso.
 
-![[operate.png]]
+![Panel de Operate recién instalado, sin procesos](img/operate.png)
 ### 2. Tasklist - Gestión de Tareas de Usuario
 
 **URL**: http://localhost:8088/tasklist
@@ -588,7 +588,7 @@ Tasklist es la interfaz para que usuarios completen tareas manuales (User Tasks)
 - Reclamar tareas no asignadas
 - Filtrar tareas por proceso
 
-![[tasklist.png]]
+![Pantalla de bienvenida de Tasklist, sin tareas](img/tasklist.png)
 
 **Nota**: Tasklist solo muestra User Tasks, no Service Tasks (que son las que procesan los Job Workers).
 

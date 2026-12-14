@@ -1,4 +1,4 @@
-package com.ejemplo.camunda_workers;
+package com.ejemplo.camunda;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
