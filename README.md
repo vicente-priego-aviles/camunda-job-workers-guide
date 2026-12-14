@@ -55,3 +55,7 @@ El código del repositorio es el **punto de partida**: un proyecto Spring Boot c
 - [Documentación oficial de Camunda 8](https://docs.camunda.io/)
 - [Más proyectos en mi web](https://vicente-priego-aviles.github.io/proyectos/)
 - [JavaCadabra](https://java-cadabra.github.io/): cursos y artículos sobre Java
+
+## Licencia
+
+[Apache 2.0](LICENSE)
